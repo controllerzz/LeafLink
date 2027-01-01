@@ -1,0 +1,24 @@
+name: leaf_link
+description: "Nissan LEAF ZE1 battery monitoring and diagnostics over Bluetooth LE or Wi-Fi for Android and iOS."
+publish_to: none
+version: 0.8.23+43
+environment:
+  sdk: ^3.13.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  path_provider: 2.1.6
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/leaf.png
+    - assets/ze1.png
+    - assets/trip.html
+    - assets/ecu_params/
+    - assets/ecu_catalogue.json.gz
