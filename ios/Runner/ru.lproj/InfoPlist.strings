@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "LeafLink использует Bluetooth, чтобы найти адаптер ELM327 и получать через него показания батареи вашего Nissan LEAF.";
+"NSLocalNetworkUsageDescription" = "LeafLink использует локальную сеть, чтобы получать показания от адаптера ELM327 по Wi-Fi.";
