@@ -2,6 +2,8 @@
 
 # LeafLink
 
+Join our **[Telegram group @leaf_ze1](https://t.me/leaf_ze1)** for questions and feedback.
+
 **Battery monitoring, trip recording and ECU diagnostics for the Nissan LEAF ZE1.** Connect an ELM327 adapter over Bluetooth LE or Wi-Fi. Inspect all 96 voltage groups, check battery history and compare voltage spread across the pack and within each module.
 
 [Download the Android APK](https://github.com/controllerzz/LeafLink/releases/download/v0.8.23/LeafLink-0.8.23-arm64-test.apk) · [Illustrated guide (PDF)](LeafLink-Guide.pdf) · [54 screenshots](SCREENSHOTS.md) · [Diagnostics](DIAGNOSTICS.md) · [User guide](USER-GUIDE.md)
