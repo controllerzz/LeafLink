@@ -2,61 +2,66 @@
 
 # LeafLink
 
-**Battery diagnostics and trip recording for the Nissan LEAF ZE1.** Connect an ELM327 adapter over Bluetooth LE or Wi-Fi. Compare the 96 voltage readings, see how the pack responds under load and follow changes in battery health over time.
+**Battery monitoring, trip recording and ECU diagnostics for the Nissan LEAF ZE1.** Connect an ELM327 adapter over Bluetooth LE or Wi-Fi. Inspect all 96 voltage groups, check battery history and compare voltage spread across the pack and within each module.
 
-[Get the APK](#android-test-build) · [Screenshots](SCREENSHOTS.md) · [User guide](USER-GUIDE.md) · [Build from source](BUILDING.md) · [Technical reference](#technical-reference)
+[Download the Android APK](https://github.com/controllerzz/LeafLink/releases/download/v0.8.23/LeafLink-0.8.23-arm64-test.apk) · [Illustrated guide (PDF)](LeafLink-Guide.pdf) · [54 screenshots](SCREENSHOTS.md) · [Diagnostics](DIAGNOSTICS.md) · [User guide](USER-GUIDE.md)
 
-## On a phone
+**Version 0.8.23** supports the 40 and 62 kWh battery layouts. [Check device compatibility](#android-test-build) before installing the test build.
 
-| Energy flow | Battery health | Voltage under load |
+## Energy and battery health
+
+| Energy flow | Health and capacity | Voltage under load |
 | :---: | :---: | :---: |
-| <a href="docs/images/phone-traction.png"><img width="260" src="docs/images/phone-traction.png" alt="Power from the pack to the motor and climate system"></a> | <a href="docs/images/phone-battery.png"><img width="260" src="docs/images/phone-battery.png" alt="Charge, capacity, wear, Hx, SOH and insulation resistance"></a> | <a href="docs/images/phone-charts.png"><img width="260" src="docs/images/phone-charts.png" alt="Voltage, current and power on the same timeline"></a> |
+| <a href="docs/images/phone-traction.png"><img width="260" src="docs/images/phone-traction.png" alt="Energy flow"></a> | <a href="docs/images/phone-battery.png"><img width="260" src="docs/images/phone-battery.png" alt="Health and capacity"></a> | <a href="docs/images/phone-charts.png"><img width="260" src="docs/images/phone-charts.png" alt="Voltage under load"></a> |
+
+Follow the arrows to see where energy goes. Tap a chart to compare voltage, current and power at the same moment. [Connect your adapter](USER-GUIDE.md#first-connection) or [record a trip](USER-GUIDE.md#record-a-trip).
+
+## ECU diagnostics
+
+| Scan the car | Monitor selected readings | Inspect a fault code |
+| :---: | :---: | :---: |
+| <a href="docs/images/phone-ecu-map.png"><img width="260" src="docs/images/phone-ecu-map.png" alt="Scan the car"></a> | <a href="docs/images/phone-ecu-params.png"><img width="260" src="docs/images/phone-ecu-params.png" alt="Monitor selected readings"></a> | <a href="docs/images/phone-ecu-dtc-detail.png"><img width="260" src="docs/images/phone-ecu-dtc-detail.png" alt="Inspect a fault code"></a> |
+
+Open **ECUs → Scan** while parked. Select a system to check its identity, choose live parameters or read fault codes. The example shows a VCM fault and its status flags. [Open the diagnostics guide](DIAGNOSTICS.md) to understand the map colors, find useful readings and save a report for your workshop.
+
+## Battery history and trips
+
+| Temperature and SOC | SOH history | Imbalance during a trip |
+| :---: | :---: | :---: |
+| <a href="docs/images/phone-thermal.png"><img width="260" src="docs/images/phone-thermal.png" alt="Temperature and SOC"></a> | <a href="docs/images/phone-trends.png"><img width="260" src="docs/images/phone-trends.png" alt="SOH history"></a> | <a href="docs/images/phone-trip-peak.png"><img width="260" src="docs/images/phone-trip-peak.png" alt="Imbalance during a trip"></a> |
+
+See how many hours the battery spent at high charge and temperature. Compare dated readings for the same vehicle or select a peak to inspect voltage spread inside one module. [Read the controller archive](USER-GUIDE.md#battery-archive-and-histograms) or [review a saved trip](USER-GUIDE.md#history-and-sharing).
 
 ## On a tablet
 
-In landscape, the pack stays on the left while you scroll through readings on the right. Select a group to see its module and how far its voltage sits above or below the average.
+In landscape, compare the selected group on the map with its voltage, module and position relative to the pack mean.
 
-[![LeafLink on a landscape tablet, with group 19 selected on the map and in the voltage grid](docs/images/tablet-cells.png)](docs/images/tablet-cells.png)
+[![Group 19 in module MD4 and its voltage in the 96-group grid](docs/images/tablet-cells.png)](docs/images/tablet-cells.png)
 
-*These screens use simulated readings. [Open the full gallery](SCREENSHOTS.md) to compare regeneration, charging, module imbalance and temperature.*
+*All screenshots show the English interface with simulated data. [Explore the complete gallery](SCREENSHOTS.md) or [open the 27-page offline guide](LeafLink-Guide.pdf).*
 
 ## Android test build
 
-**v0.8.23 · build 43 · Android 7.0 or later · ARM64**
+The [v0.8.23 release](https://github.com/controllerzz/LeafLink/releases/tag/v0.8.23) includes an Android test build for 64-bit ARM devices with Android 7.0 or later. Under **Assets**, choose `LeafLink-0.8.23-arm64-test.apk`. Open the downloaded file on your device to install it.
 
-1. Open **Releases** on the repository page and select **v0.8.23**.
-2. Under **Assets**, download `LeafLink-0.8.23-arm64-test.apk`. Check the file against the [SHA-256 checksum](RELEASES/v0.8.23.md).
-3. Open the APK on your device. If Android prompts you, allow installation from the app that opened the file.
-
-This release build uses an Android debug signing key for testing. If Android rejects an update because the signing keys differ, back up your trips before removing any installed copy. Uninstalling can erase local history. For iOS, follow the [build and signing instructions](BUILDING.md#ios).
+If an existing installation uses a different signing key, Android may reject the update. Export important trips before removing any installed copy. Uninstalling can erase local history.
 
 ## Connect your car
 
-Park the car and plug in the adapter. Close other apps using it. For **Bluetooth LE**, allow Bluetooth access. For **Wi-Fi**, first join the adapter network in your device settings. LeafLink tries the last working connection automatically. Open the gear on **Car** to choose an adapter or inspect the connection report.
+Park the car, plug in the adapter and close other apps using it. For **Bluetooth LE**, allow Bluetooth access. For **Wi-Fi**, join the adapter network first. LeafLink tries the last working connection automatically. Tap the gear on **Car** to choose an adapter or change the language.
 
-| Tab | What you can do |
+| Tab | What to try first |
 | --- | --- |
-| [Car](USER-GUIDE.md#energy-and-charging) | Follow traction, regeneration and charging. Check the 12 V battery, inspect the pack map or start a trip. |
-| [Battery](USER-GUIDE.md#battery-summary) | Compare SOH, Hx, capacity, insulation resistance, temperature sensors and the history stored by the battery controller. |
-| [Charts](USER-GUIDE.md#trips-and-charts) | Inspect voltage sag alongside current and power. Review speed, cell spread and selected ECU parameters from a trip. |
-| [ECUs](USER-GUIDE.md#ecu-diagnostics) | Identify control units, read faults and monitor selected parameters. Clearing codes can erase diagnostic evidence. |
-| [History](USER-GUIDE.md#history-and-sharing) | Revisit trips and compare readings for one VIN or Japanese chassis number. |
+| [Car](USER-GUIDE.md#energy-and-charging) | Follow the energy flow. Check the 12 V battery or start a trip. |
+| [Battery](USER-GUIDE.md#battery-summary) | Compare charge and health. Check cell groups, temperatures, insulation and the battery history. |
+| [Charts](USER-GUIDE.md#trips-and-charts) | Compare voltage, current and power at the same moment. Tap a peak to see the load and speed. |
+| [ECUs](DIAGNOSTICS.md) | Find the car's control units, watch readings and save fault codes. |
+| [History](USER-GUIDE.md#history-and-sharing) | Revisit trips and follow changes in one car by date or mileage. |
 
 ## Coverage and privacy
 
-- **ZE1 only.** LeafLink includes 40 and 62 kWh layouts. The archive mapping comes from a 2020 Japanese LEAF e+ with a 62 kWh pack and 5SF1B controller firmware. Other versions may return fewer fields or encode them differently.
-- **One app for Android and iOS.** English is the default language. Russian is available in settings. The adapter must support BLE or Wi-Fi. Bluetooth Classic alone is insufficient.
-- **Local history.** Double-tap the vehicle identifier to mask it on screen. Check exported files before sharing. They can still reveal mileage, dates or diagnostic data.
+- **Nissan LEAF ZE1 only.** Available readings depend on the adapter, car and battery controller. Some cars provide less history than the examples.
+- **English and Russian.** The app opens in English. You can change the language in Settings.
+- **Local history.** Double-tap the vehicle identifier to blur it on screen. Check reports before sharing because they may include dates and mileage.
 
-## Technical reference
-
-| Document | Contents |
-| --- | --- |
-| [Build and test](BUILDING.md) | Flutter toolchain, locked dependencies, Android and iOS builds |
-| [Architecture](ARCHITECTURE.md) | Adapter transport, polling, reconnection, storage and calculations |
-| [Battery maps](ZE1-LAYOUT.md) | Group numbers, module layout, sensor positions and uncertainties |
-| [LBC field reference](LBC-5SF1B.md) | Controller pages, offsets, scaling, counters and confidence limits |
-| [Temperature history](LBC-TIME.md) | Time by temperature and state of charge |
-| [SOC at full charge](LBC-FULL-CHARGE.md) | What triggers a full-charge event and how the controller counts it |
-
-LeafLink is an independent project. Nissan has not endorsed the interpretations of controller data in this repository.
+LeafLink is an independent project. Nissan has not endorsed the interpretations of controller data in this guide.

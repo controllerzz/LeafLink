@@ -95,14 +95,6 @@ The default exchange deadline is 10 seconds. The reply limit is 4,096 bytes for 
 
 A narrow retry rule applies to selected initial BLE reads and the VIN check when resuming a trip. A completed exchange with `NO DATA` or a damaged reply from the expected ECU may be retried once after 150 ms. Unknown text, the wrong ECU, a negative response, pending status, transport loss and an adapter restart prohibit replay. Ordinary startup excludes `2181` outside paced BLE, `2103`, `210B`, `2163`, `22124F`, charge mode and the five electrical queries. TCP, regular polling cycles and trip measurements do not use this retry.
 
-### UDS response pending
-
-The parser recognizes `03 7F <SID> 78` only in a correctly addressed single frame for the requested service, before the final message starts. A matching byte inside a DTC, padding or a continuation frame has no effect.
-
-Each pending frame opens a 5.5-second window, including 0.5 seconds of transport allowance. A shorter caller deadline still applies. A separate cap runs for 30 seconds from the first pending frame. When the final reply starts, its remaining frames use the ordinary transfer deadline within that cap.
-
-A prompt following `78` leaves the exchange open. The final message can follow in the same packet or a later notification without resending the request. If the window expires, the scanner records the ECU as present with the DTC list unavailable and skips fallback commands. Without a closing prompt the client probes with `ATRV` before using the channel again. An expired or cancelled read cannot authorize clearing DTCs.
-
 ## Polling schedule
 
 [`LeafSession._poll`](lib/session.dart) uses a completion timer. [`OverviewCadence.pause`](lib/overview_cadence.dart) subtracts the elapsed time measured by a `Stopwatch` from the target period. When the transaction sequence takes longer than its budget the next cycle starts immediately after completion. No polls queue behind a busy adapter.
@@ -430,7 +422,7 @@ Stop increments the operation number, cancels the timer and marks the pending re
 
 ### Manual reads and event log
 
-The [diagnostic console](lib/diagnostics.dart) submits one validated manual request between polls via [`session_tools.dart`](lib/session_tools.dart). `UdsRequest.parse` requires distinct physical TX and RX addresses in `700` through `7FE`, excluding `7DF`. The allowed read forms are `21 XX`, `22 XX XX`, `19 01 XX` and `19 02 XX`. Manual reads share ISO-TP validation and route setup, and disconnecting cancels any queued read. The console can address another controller even if the LBC is unavailable.
+The [diagnostic console](lib/diagnostics.dart) can read a single value from a controller between regular updates. Disconnecting cancels any queued read.
 
 The event log records state transitions immediately. It suppresses identical automatic results for 60 seconds and identical failures for 5 seconds per request. Bluetooth events retain system codes while excluding device addresses and exception text. Manual reply payloads stay in the request view.
 
@@ -457,7 +449,7 @@ flutter test
 
 | Area | Focused regression tests |
 | --- | --- |
-| Discovery and transport boundaries | [Auto-connect](test/autoconnect_test.dart), [BLE](test/ble_transport_test.dart), [UDS pending over TCP](test/uds_pending_tcp_test.dart) |
+| Discovery and transport boundaries | [Auto-connect](test/autoconnect_test.dart), [BLE](test/ble_transport_test.dart) |
 | Timing and recovery | [Cadence](test/overview_cadence_test.dart), [Energy polling](test/car_energy_polling_test.dart), [trip resume](test/trip_resume_test.dart) |
 | Pack and electrical data | [Decoder](test/ze1_decoder_test.dart), [layout](test/pack_layout_choice_test.dart), [VCM insulation](test/vcm_isolation_test.dart), [charging](test/charge_forecast_test.dart) |
 | Recordings and analysis | [Trip cells](test/trip_cells_test.dart), [resistance](test/pack_resistance_test.dart), [export](test/trip_export_test.dart), [trends](test/battery_trends_test.dart) |
