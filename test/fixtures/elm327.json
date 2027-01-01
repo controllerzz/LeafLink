@@ -1,0 +1,36 @@
+{
+  "normal": [
+    ["ELM327 v1.5\r\r>"],
+    ["12.6V\r\r>"]
+  ],
+  "fragmentedEcho": [
+    ["AT", "I\r\nELM", "327 v2.1\r", "\n", ">"],
+    ["ATR", "V\r\n", "12.", "8V\r", "\n>"]
+  ],
+  "unsupportedVoltage": [
+    ["ATI\rELM327 v1.5\r>"],
+    ["ATRV\r?\r>"]
+  ],
+  "missingPrompt": [
+    ["ATI\rELM327 v1.5\r"]
+  ],
+  "unknownDevice": [
+    ["ATI\rUNKNOWN DEVICE\r>"]
+  ],
+  "cancelRead": [
+    ["ELM327 v1.5\r>"],
+    ["12.4V\r>"],
+    []
+  ],
+  "peerDisconnect": [
+    ["ELM327 v1.5\r>"],
+    ["12.5V\r>"],
+    null
+  ],
+  "repeatedVoltage": [
+    ["ELM327 v1.5\r>"],
+    ["12.6V\r>"],
+    ["ATRV\r12.7V\r>"],
+    ["13.", "1V\r>"]
+  ]
+}
