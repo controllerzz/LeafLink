@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="{{en|ru}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<title>{{Trip|Поездка}} | LeafLink</title>
+<style>
+:root {
+  --ink:#191817; --dim:#696660; --line:#e6e2dc; --orange:#f76108;
+  --blue:#1466c3; --teal:#007e75; --warm:#fcfaf7; --brown:#ae4200;
+  font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-variant-numeric:tabular-nums; color:var(--ink); background:#f7f6f3;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+[hidden] { display:none !important }
+main { margin:auto; max-width:1210px; padding:24px max(16px,env(safe-area-inset-left)) 40px }
+button,select,input { font:inherit; font-variant-numeric:inherit; color:inherit; cursor:pointer; touch-action:manipulation; margin:0 }
+button,select { background:#f4f3f0; border:0; border-radius:12px; font-size:13px; font-weight:600; padding:8px 11px }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+button:disabled { cursor:default; opacity:.5 }
+button:active:not(:disabled) { transform:scale(.97) }
+select { min-height:36px; max-width:100%; color:var(--blue); background-color:#ecf4ff }
+.muted,small { color:var(--dim); font-size:13px }
+.row,.brand,.controls,.headline,.readings,.timestamps,.legend { display:flex; align-items:center; gap:8px }
+.row,.headline,.timestamps,.legend { justify-content:space-between }
+.headline,.row { flex-wrap:wrap }
+.brand { font-size:18px; letter-spacing:-.6px; font-weight:750; gap:5px }
+.brand svg { width:27px; height:27px }
+.headline { margin:20px 0 16px; align-items:flex-end }
+h1 { font-size:clamp(28px,4vw,36px); letter-spacing:-1.3px; line-height:1.15 }
+h2 { font-size:21px; letter-spacing:-.65px }
+#state { color:var(--teal); background:#e2f4ee; border-radius:18px; font-size:12px; font-weight:650; padding:6px 12px }
+#state.open { color:var(--brown); background:#ffeadc }
+#date { color:#494640; font-size:15px }
+.summary,.card { background:white; border:1px solid var(--line); border-radius:22px; box-shadow:0 4px 12px #39312304 }
+.summary { display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:16px; overflow:hidden }
+.summary>div { padding:16px 20px; min-width:0 }
+.summary>div:first-child { background:linear-gradient(110deg,#ffeadb,#fff8f1); color:var(--brown) }
+.summary>div:last-child { color:var(--teal) }
+.summary b { display:block; font-size:clamp(18px,2.4vw,24px); letter-spacing:-.5px; margin-top:3px }
+.columns { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start }
+.card { padding:18px 20px; min-width:0 }
+#balance { grid-column:2; grid-row:1 / span 3 }
+#battery,#resistance { grid-column:1 }
+#signals { margin-top:12px }
+.empty { padding:20px 0 6px; color:var(--dim); text-align:center }
+.note { font-size:13px; color:var(--dim); margin-top:8px; line-height:1.45 }
+.help { background:#fbf4ec; border-radius:12px; color:#84410b; padding:9px 12px; margin-top:12px; font-size:13px }
+.timebar { margin-top:10px; height:42px }
+.stamp { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; line-height:1.1; font-weight:700 }
+.stamp small { font-weight:500; font-size:12px }
+.controls { gap:5px }
+.controls button { height:36px; width:36px; font:22px/1 Arial; padding:0; border-radius:50% }
+.controls select { font-size:12px; padding:6px; background:#f4f3f0; color:#423e37 }
+.track { position:relative }
+.readings { justify-content:space-between; margin:5px 0 2px; min-height:34px }
+.readings label { display:flex; align-items:baseline; flex-wrap:wrap; column-gap:8px; font-size:13px; font-weight:600; color:var(--accent) }
+.readings strong { font-size:19px; line-height:1.22; font-weight:700; letter-spacing:-.5px; color:var(--ink) }
+.extremes { display:flex; gap:4px }
+.extremes button { padding:6px 8px; color:#423f3a; background:#f6f5f2; font-size:12px; border-radius:9px; white-space:nowrap; min-height:30px }
+.extremes button span { color:var(--dim); font-weight:450 }
+.plot { position:relative; margin:0 5px; height:72px; cursor:crosshair; touch-action:pan-y }
+#balance .plot { height:66px }
+#battery .plot,#resistance .plot { height:104px }
+#resistance h2 { font-size:19px }
+#stepDetail,#resistanceSummary { display:flex; flex-wrap:wrap; gap:4px 14px; padding:10px; background:var(--warm); border-radius:12px; font-size:13px }
+#resistanceSummary { margin-top:10px; background:#f6f1ff; color:#5f3998 }
+#stepDetail b,#resistanceSummary b { white-space:nowrap }
+#resistancePlot .readings { flex-wrap:wrap }
+#stepLoad { color:var(--blue); background:none; padding:8px 0 }
+canvas { display:block; width:100%; height:100% }
+.needle,.marker { pointer-events:none; position:absolute; top:0 }
+.needle { bottom:0; width:1px; border-left:1px dashed #4f4b46a8 }
+.marker { width:11px; height:11px; transform:translate(-50%,-50%); background:var(--accent); border:2px solid white; box-shadow:0 0 0 1px var(--accent); border-radius:50% }
+.timestamps { margin:0 4px; font-size:11px; color:var(--dim) }
+.scrub {
+  display:block; width:100%; height:36px; accent-color:var(--orange);
+  appearance:none; -webkit-appearance:none; padding:0;
+  background:linear-gradient(to right, var(--orange) var(--progress), #e8e4de var(--progress)) center / calc(100% - 12px) 5px no-repeat;
+}
+.scrub::-webkit-slider-thumb {
+  appearance:none; -webkit-appearance:none; width:19px; height:19px; background:white;
+  border:5px solid var(--orange); border-radius:50%; box-shadow:0 1px 5px #1f191222;
+}
+.scrub::-moz-range-thumb { background:white; border:5px solid var(--orange); border-radius:50% }
+#reference,#isolationValue { margin-top:4px; font-size:14px; font-weight:600; min-height:19px }
+#linked { background:var(--warm); padding:10px 6px; border-radius:14px; display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:13px }
+#linked b { display:block; font-size:16px; letter-spacing:-.4px }
+#jump { background:none; color:var(--blue); padding:8px 2px }
+#linkHint { min-height:36px; display:flex; align-items:center }
+#frame { border-top:1px solid var(--line); padding-top:12px; margin-top:12px }
+#module { flex:1; min-width:0 }
+#groupReadout { font-weight:700; margin-top:12px; font-size:15px }
+.legend { margin:10px 0; font-size:12px }
+.legend button { padding:7px; color:var(--blue); font-size:12px; background:#e9f4ff }
+.legend button:last-child { background:#fff0df; color:var(--brown) }
+.ramp { height:7px; border-radius:4px; flex:1; background:linear-gradient(90deg,#8fc7ff,#f3f4f5,#ffac72) }
+#grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px }
+#grid button { display:flex; flex-direction:column; align-items:center; justify-content:center; height:43px; padding:0; border-radius:8px; font-size:12px; letter-spacing:-.4px; color:#162131; background:#eff1f4 }
+#grid span { opacity:.78; font-size:11px; font-weight:500; margin-bottom:1px }
+#grid .included { box-shadow:inset 0 0 0 1.5px var(--blue) }
+#grid [aria-pressed=true] { box-shadow:inset 0 0 0 2.5px var(--ink) }
+#grid[aria-disabled=true] button { opacity:.6 }
+#power:focus { outline:none }
+footer { margin-top:18px; font-size:12px; color:var(--dim); text-align:center }
+@media(min-width:901px) and (max-width:1070px), (min-width:461px) and (max-width:550px) {
+  #grid { grid-template-columns:repeat(8,minmax(0,1fr)) }
+}
+@media(max-width:900px) {
+  main { max-width:710px }
+  .columns { display:flex; flex-direction:column; align-items:stretch }
+  .summary>div { padding:14px 12px }
+}
+@media(max-width:620px) {
+  main { padding:16px max(10px,env(safe-area-inset-left)) 28px }
+  header { padding:0 5px }
+  .headline { margin:14px 0 12px }
+  .summary { grid-template-columns:1fr 1fr; margin-bottom:12px; border-radius:18px }
+  .summary>div { padding:10px 14px }
+  .columns { gap:12px }
+  .card { padding:14px 12px; border-radius:18px }
+  .extremes button { padding:6px; font-size:11px }
+  .readings { gap:4px }
+  .readings label { column-gap:6px; font-size:12px }
+  .readings strong { font-size:17px }
+  .plot { height:64px }
+  #grid { grid-template-columns:repeat(8,minmax(0,1fr)) }
+  #date { font-size:13px }
+}
+@media(max-width:375px) {
+  .stamp { flex-direction:column; gap:2px }
+  .readings label { flex-direction:column }
+  .summary b { font-size:16px }
+  .legend button { font-size:11px; padding:6px 4px }
+  #grid { gap:3px }
+  #grid button { font-size:11px }
+  #linked b { font-size:14px }
+}
+@media print {
+  * { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  body { background:white }
+  .controls,.scrub,footer,#jump { display:none }
+  .card { break-inside:avoid }
+  .plot { height:54px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="row">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#1466c3" d="M29 2C19 5 7 3 4 15c-1 4 0 7 2 10 5-7 11-11 17-14C16 16 11 22 9 27c6 3 13 0 16-6 3-5 3-12 4-19Z"/>
+          <path fill="#0aa396" d="M3 30c2-7 10-13 18-17C12 19 9 25 7 30Z"/>
+        </svg>LeafLink
+      </div>
+      <span id="state" hidden></span>
+    </div>
+    <div class="headline"><h1>{{Trip|Поездка}}</h1><p id="date"></p></div>
+  </header>
+  <p id="error" class="help">{{Open this file in a browser with JavaScript enabled.|Для просмотра откройте файл в браузере с JavaScript.}}</p>
+  <div id="report" hidden>
+    <div class="summary">
+      <div><small>{{Duration|Длительность}}</small><b id="duration"></b></div>
+      <div><small>{{State of charge|Заряд (SOC)}}</small><b id="charge"></b></div>
+      <div><small>{{Energy used|Израсходовано}}</small><b id="out"></b></div>
+      <div><small>{{Regeneration|Рекуперация}}</small><b id="regen"></b></div>
+    </div>
+    <div class="columns">
+      <section id="power" class="card" tabindex="-1">
+        <h2>{{Under load|Под нагрузкой}}</h2>
+        <p class="note">{{Positive values indicate discharge. Negative values indicate charging.|Разряд со знаком плюс, заряд со знаком минус.}}</p>
+        <div id="loadPlot"></div>
+        <p id="reference" hidden></p>
+      </section>
+      <section id="balance" class="card">
+        <div class="row">
+          <h2>{{Cell imbalance|Разбаланс}}</h2>
+          <select id="capacity" aria-label="{{Battery layout|Схема батареи}}" hidden>
+            <option value="">{{Battery|Батарея}}</option><option value="40">40 {{kWh|кВт·ч}}</option><option value="62">62 {{kWh|кВт·ч}}</option>
+          </select>
+        </div>
+        <p id="choose" class="help" hidden>{{Select 40 or 62 kWh to compare modules.|Выберите 40 или 62 кВт·ч для сравнения модулей.}}</p>
+        <div id="cellPlot"></div>
+        <div id="cellDetail" hidden>
+          <div id="linked">
+            <div><small>{{Current|Ток}}</small><b id="amps"></b></div>
+            <div><small>{{Power|Мощность}}</small><b id="kw"></b></div>
+            <div><small>{{Voltage sag|Просадка}}</small><b id="sag"></b></div>
+          </div>
+          <div class="row">
+            <small id="linkHint"></small>
+            <button id="jump" hidden>{{View load ↑|К нагрузке ↑}}</button>
+          </div>
+          <div id="frame">
+            <div class="row">
+              <h2>{{96 cell groups|96 групп}}</h2>
+              <select id="module" aria-label="{{Battery module|Модуль батареи}}" hidden></select>
+            </div>
+            <p id="groupReadout"></p>
+            <p id="mean" class="note"></p>
+            <div class="legend">
+              <button id="minimum"></button><span class="ramp"></span><button id="maximum"></button>
+            </div>
+            <div id="grid" role="group" aria-label="{{Cell group voltages in millivolts|Напряжение групп в милливольтах}}"></div>
+            <p class="note">{{Color shows the difference from the average. Select a group for details.|Цвет показывает отклонение от среднего. Нажмите на группу для выбора.}}</p>
+          </div>
+        </div>
+      </section>
+      <section id="battery" class="card" hidden>
+        <div class="row">
+          <h2>{{Other readings|Дополнительные параметры}}</h2>
+          <select id="metric" aria-label="{{Chart parameter|Параметр графика}}"></select>
+        </div>
+        <div id="auxPlot"></div>
+        <p id="isolationValue" hidden></p>
+      </section>
+      <section id="resistance" class="card" hidden>
+        <h2>{{Internal resistance|Внутреннее сопротивление}}</h2>
+        <p class="note">{{Estimated from the voltage drop as discharge current rises. Select a point to see the calculation.|Оценка всей батареи по падению напряжения при росте тока разряда. Нажмите на точку, чтобы увидеть расчёт.}}</p>
+        <div id="resistanceSummary">
+          <span>{{Median|Медиана}} <b id="stepMedian"></b></span>
+          <span>{{Mean|Среднее}} <b id="stepMean"></b></span>
+          <span>{{Samples|Точек}} <b id="stepCount"></b></span>
+        </div>
+        <div id="resistancePlot"></div>
+        <div id="stepDetail" aria-live="polite">
+          <span>{{Voltage drop|Падение}} <b id="stepDrop"></b></span>
+          <span>{{Current rise|Рост тока}} <b id="stepCurrent"></b></span>
+          <span>{{Interval|Интервал}} <b id="stepInterval"></b></span>
+          <span>SOC <b id="stepSoc"></b></span>
+          <span>{{Temperature|Температура}} <b id="stepTemp"></b></span>
+        </div>
+        <button id="stepLoad" hidden>{{View load ↑|К нагрузке ↑}}</button>
+        <p class="note">{{ΔU / ΔI uses two consecutive readings and excludes gaps and regeneration. Connections and the sample interval affect the estimate. Compare readings at similar SOC and temperature.|ΔU / ΔI по двум соседним замерам. Паузы и рекуперация исключены. На результат влияют соединения и длительность шага. Сравнивайте при близких SOC и температуре.}}</p>
+      </section>
+    </div>
+    <footer>{{Dashed lines mark gaps in readings. Select a minimum or maximum to jump to that sample.|Пунктир отмечает пропуски замеров. Нажмите на минимум или максимум, чтобы перейти к замеру.}}</footer>
+  </div>
+</main>
+<script id="trip-data" type="application/json">__TRIP_JSON__</script>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const finite = Number.isFinite;
+const english = document.documentElement.lang === 'en';
+const decimal = english ? '.' : ',';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const array = v => Array.isArray(v) ? v : [];
+const pad = n => String(n).padStart(2, '0');
+const text = (id, value) => { $(id).textContent = value; };
+const make = (parent, tag, cls, value) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (value != null) node.textContent = value;
+  parent.appendChild(node);
+  return node;
+};
+const format = (n, decimals = 1, unit = '', signed = false) => {
+  if (!finite(n)) return '—';
+  const rounded = n.toFixed(decimals);
+  const number = Number(rounded) === 0 ? (0).toFixed(decimals) : rounded;
+  return (signed && Number(rounded) > 0 ? '+' : '') +
+    number.replace('.', decimal).replace('-', '−') + (unit ? ' ' + unit : '');
+};
+const elapsed = (ms, precise = false) => {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600);
+  return (h > 0 ? pad(h) + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60) +
+    (precise ? decimal + String(ms % 1000).padStart(3, '0') : '');
+};
+const orange = '#c84d06', blue = '#1466c3', teal = '#007e75', violet = '#7951b9';
+let trip;
+try {
+  trip = JSON.parse($('trip-data').textContent);
+  if (!trip || !Number.isSafeInteger(trip.durationMs) || trip.durationMs < 0) throw Error();
+} catch {
+  text('error', '{{Could not read the trip data.|Не удалось прочитать данные поездки.}}');
+  return;
+}
+$('trip-data').remove();
+const duration = trip.durationMs;
+// The recorded clock is local to the trip. Keep wall times unchanged when
+// the recipient opens the report in a different time zone.
+const start = Date.parse(String(trip.start).slice(0,23) + 'Z');
+const clock = offset => {
+  if (!finite(start)) return '';
+  const d = new Date(start + offset);
+  return [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()].map(pad).join(':');
+};
+const gaps = array(trip.gaps).filter(finite).sort((a,b) => a - b);
+const validRow = r => Array.isArray(r) && Number.isSafeInteger(r[0]) && r[0] >= 0 && r[0] <= duration;
+
+// Keep the export index even if a damaged row has to be skipped. A break
+// belongs after the last good sample, before the next recorded sample.
+function series(input, splitColumn, valid = () => true, maxInterval = 8000) {
+  const points = [];
+  let interrupted = false, g = 0, previous = -1;
+  array(input).forEach((raw, index) => {
+    if (!validRow(raw) || raw[0] < previous || !valid(raw)) {
+      interrupted = true;
+      return;
+    }
+    const at = raw[0];
+    while (g < gaps.length && gaps[g] < previous) g++;
+    const split = previous >= 0 && (interrupted || raw[splitColumn] === 1 ||
+      at - previous > maxInterval || (g < gaps.length && gaps[g] < at));
+    points.push({at, split, raw, index});
+    interrupted = false;
+    previous = at;
+  });
+  return points;
+}
+const loads = series(trip.loads, 5);
+const cells = series(trip.cells, 2, r => Array.isArray(r[3]) && r[3].length === 96 &&
+  r[3].every(n => Number.isInteger(n) && n >= 1000 && n <= 5000));
+// SOC and temperature are normally sampled more sparsely in saved trips.
+const slowSeries = data => series(data, undefined, undefined, 22000);
+const soc = slowSeries(trip.soc), temperature = slowSeries(trip.temp), isolation = series(trip.isolation);
+const resistance = series(trip.packResistance, undefined,
+  r => [r[1], r[2], r[3], r[4]].every(v => finite(v) && v > 0));
+const socValues = soc.filter(p => finite(p.raw[1]));
+if (finite(start)) {
+  const d = new Date(start);
+  const date = english
+    ? d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'})
+    : pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth()+1) + '.' + d.getUTCFullYear();
+  text('date', date + '   ' + clock(0));
+}
+text('state', trip.complete ? '{{Completed|Завершена}}' : '{{Recording incomplete|Запись не завершена}}');
+$('state').classList.toggle('open', !trip.complete);
+$('state').hidden = false;
+text('duration', elapsed(duration));
+text('charge', socValues.length > 1 ?
+  format(socValues[0].raw[1],1) + ' → ' + format(socValues[socValues.length-1].raw[1],1,'%') :
+  format(socValues.length ? socValues[0].raw[1] : null,1,'%'));
+text('out', format(trip.outKwh, 3, '{{kWh|кВт·ч}}'));
+text('regen', format(trip.regenKwh, 3, '{{kWh|кВт·ч}}'));
+$('report').hidden = false;
+$('error').hidden = true;
+
+function lowerBound(points, t) {
+  let lo = 0, hi = points.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (points[mid].at < t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+function signal(points, label, unit, decimals, color, read) {
+  let lo = -1, hi = -1;
+  const values = points.map(read);
+  values.forEach((v, i) => {
+    if (!finite(v)) return;
+    if (lo < 0 || v < values[lo]) lo = i;
+    if (hi < 0 || v > values[hi]) hi = i;
+  });
+  return {label, unit, decimals, color, values, lo, hi};
+}
+
+// Canvas paths only change with the time window or the selected module.
+// The moving cursor is a separate overlay, so dragging never redraws a trip.
+function draw(track, points, left, right, sharedMaximum) {
+  const {canvas, values, lo, hi, color} = track;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const scale = Math.min(3, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const min = finite(sharedMaximum) ? 0 : values[lo];
+  const max = finite(sharedMaximum) ? sharedMaximum : values[hi];
+  const x = t => left === right ? w/2 : w*(t-left)/(right-left);
+  const y = v => max === min ? h/2 : 6 + (h-12)*(max-v)/(max-min);
+  track.y = y;
+  ctx.lineWidth = 1;
+  for (const f of [.12,.5,.88]) {
+    ctx.strokeStyle = '#eceae6';
+    ctx.beginPath(); ctx.moveTo(0,h*f); ctx.lineTo(w,h*f); ctx.stroke();
+  }
+  if (min < 0 && max > 0) {
+    ctx.strokeStyle = '#afaba4';
+    ctx.beginPath(); ctx.moveTo(0,y(0)); ctx.lineTo(w,y(0)); ctx.stroke();
+  }
+  let first = Math.max(0,lowerBound(points,left)-1);
+  let last = Math.min(points.length-1,lowerBound(points,right+1));
+  // An estimate exists only at the end of an accepted load step.
+  if (track.dots) {
+    ctx.fillStyle = color;
+    for (let i = first; i <= last; i++) {
+      const {at} = points[i];
+      if (at < left || at > right) continue;
+      ctx.beginPath();
+      ctx.arc(x(at), y(values[i]), 3.2, 0, 2*Math.PI);
+      ctx.fill();
+    }
+    return;
+  }
+  const fill = ctx.createLinearGradient(0,0,0,h);
+  fill.addColorStop(0, color + '34'); fill.addColorStop(1,color + '04');
+  ctx.strokeStyle = color;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 1.8;
+  // Keep the real endpoints even when the zoom window falls inside a gap.
+  while (first > 0 && !finite(values[first])) first--;
+  while (last + 1 < points.length && !finite(values[last])) last++;
+  let from = -1, previous = -1, interrupted = false;
+  function bridge(a,b) {
+    const x0 = x(points[a].at), x1 = x(points[b].at);
+    const y0 = y(values[a]), y1 = y(values[b]);
+    const dash = Math.min(4, Math.hypot(x1-x0,y1-y0)/3);
+    if (!dash) return;
+    ctx.save();
+    ctx.globalAlpha = .6;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'butt';
+    ctx.setLineDash([dash,dash]);
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    ctx.restore();
+  }
+  function finish(to) {
+    if (from < 0) return;
+    if (from === to) {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(x(points[to].at),y(values[to]),2,0,2*Math.PI); ctx.fill();
+    } else {
+      ctx.stroke();
+      ctx.lineTo(x(points[to].at), h); ctx.lineTo(x(points[from].at), h);
+      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    }
+    from = -1;
+  }
+  for (let i = first; i <= last; i++) {
+    const p = points[i];
+    if (p.split || !finite(values[i])) finish(i-1);
+    if (p.split && i > 0) {
+      interrupted = true;
+      const a = x(points[i-1].at), b = x(p.at);
+      ctx.fillStyle = '#e9e7e27d';
+      ctx.fillRect(a,0,Math.max(2,b-a),h);
+      ctx.fillStyle = '#b7b2aa';
+      ctx.fillRect((a+b)/2,0,1,h);
+    }
+    if (!finite(values[i])) continue;
+    if (from < 0) {
+      if (previous >= 0 && (interrupted || !track.onlyExplicitGaps)) bridge(previous,i);
+      from = i;
+      ctx.beginPath(); ctx.moveTo(x(p.at), y(values[i]));
+    } else ctx.lineTo(x(p.at),y(values[i]));
+    previous = i;
+    interrupted = false;
+  }
+  finish(last);
+}
+
+function timeline(id, points, signals, initial, changed, empty, align = false, previous) {
+  const host = $(id);
+  host.replaceChildren();
+  const tracks = signals.filter(s => s.lo >= 0);
+  if (!tracks.length) {
+    make(host, 'p', 'empty', empty);
+    return null;
+  }
+  const shared = align ? Math.max(...tracks.map(t => t.values[t.hi])) : null;
+  const bar = make(host,'div','row timebar');
+  const stamp = make(bar,'div','stamp');
+  const time = make(stamp,'b'), local = make(stamp,'small');
+  const controls = make(bar,'div','controls');
+  const zoom = make(controls,'select');
+  zoom.setAttribute('aria-label','{{Chart time range|Интервал графика}}');
+  zoom.add(new Option('{{All|Всё}}', '0'));
+  if (duration > 300000) zoom.add(new Option('5 {{min|мин}}','300000'));
+  if (duration > 60000) zoom.add(new Option('1 {{min|мин}}','60000'));
+  zoom.hidden = zoom.options.length < 2;
+  if (previous) zoom.value = previous.zoom;
+  const prev = make(controls,'button','', '‹'), next = make(controls,'button','','›');
+  prev.setAttribute('aria-label','{{Previous sample|Предыдущий замер}}');
+  next.setAttribute('aria-label','{{Next sample|Следующий замер}}');
+  let left = 0, right = duration, position = 0, index = -1;
+  for (const t of tracks) {
+    const box = make(host, 'div','track');
+    box.style.setProperty('--accent',t.color);
+    const row = make(box,'div','readings');
+    const label = make(row,'label','',t.label);
+    t.value = make(label,'strong');
+    const buttons = make(row,'div','extremes');
+    for (const [prefix,i] of [['{{min|мин}}',t.lo],['{{max|макс}}',t.hi]]) {
+      const btn = make(buttons,'button');
+      make(btn,'span','',prefix + ' ');
+      btn.append(format(t.values[i],t.decimals));
+      btn.title = t.label + ', ' + elapsed(points[i].at,true);
+      btn.onclick = () => select(i);
+    }
+    const plot = make(box,'div','plot');
+    t.canvas = make(plot,'canvas');
+    t.canvas.setAttribute('aria-label', t.label + ', ' + t.unit);
+    t.needle = make(plot,'div','needle');
+    t.marker = make(plot,'div','marker');
+    const move = event => {
+      const r = plot.getBoundingClientRect();
+      seek(Math.round(left + (right-left)*clamp((event.clientX-r.left)/r.width,0,1)));
+    };
+    plot.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      plot.setPointerCapture(e.pointerId);
+      move(e);
+    };
+    plot.onpointermove = e => { if (plot.hasPointerCapture(e.pointerId)) move(e); };
+  }
+  const axis = make(host,'div','timestamps');
+  const ticks = Array.from({length:3}, () => make(axis,'span'));
+  const scrub = make(host,'input','scrub');
+  scrub.type = 'range'; scrub.step = '1';
+  scrub.setAttribute('aria-label','{{Sample time|Время замера}}');
+  scrub.oninput = () => seek(Number(scrub.value));
+  scrub.onkeydown = e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    (e.key === 'ArrowLeft' ? prev : next).click();
+  };
+  function render() {
+    const span = Number(zoom.value) || duration;
+    left = clamp(position - Math.floor(span/2), 0, duration-span);
+    right = left + span;
+    scrub.min = left; scrub.max = right;
+    scrub.disabled = left === right;
+    ticks.forEach((el,i) => {
+      el.textContent = elapsed(Math.round(left + i*span/2), span < 1000);
+      el.hidden = !span && i !== 1;
+    });
+    for (const t of tracks) draw(t,points,left,right,shared);
+  }
+  function select(i, requested) {
+    index = i;
+    position = i < 0 ? requested : points[i].at;
+    if (position < left || position > right) render();
+    const available = i >= 0 && tracks.some(t => finite(t.values[i]));
+    time.textContent = elapsed(position,true);
+    local.textContent = available ? clock(position) : '{{No sample|Нет замера}}';
+    scrub.value = position;
+    scrub.setAttribute('aria-valuetext',time.textContent);
+    prev.disabled = i === 0 || position <= points[0].at;
+    next.disabled = i === points.length-1 || position >= points[points.length-1].at;
+    const x = (right === left ? 50 : 100*(position-left)/(right-left)) + '%';
+    scrub.style.setProperty('--progress',x);
+    for (const t of tracks) {
+      const v = t.values[i];
+      t.value.textContent = format(v,t.decimals,t.unit,t.unit === '{{A|А}}' || t.unit === '{{kW|кВт}}');
+      t.needle.style.left = x;
+      t.marker.hidden = !finite(v);
+      if (finite(v)) {
+        t.marker.style.left = x;
+        t.marker.style.top = t.y(v) + 'px';
+      }
+    }
+    changed(available ? points[i] : null, i);
+  }
+  function seek(t) {
+    const after = lowerBound(points,t);
+    const before = after-1;
+    const i = before >= 0 && (after === points.length ||
+      t - points[before].at < points[after].at - t) ? before : after;
+    // No interpolation or nearest-value substitution inside a gap.
+    const empty = tracks[0].dots || before < 0 || after === points.length || points[after].split;
+    const msPerPixel = (right-left)/tracks[0].canvas.clientWidth;
+    const tolerance = tracks[0].dots ? Math.max(1,msPerPixel*8) : Math.min(250,msPerPixel*3);
+    if (empty && Math.abs(t-points[i].at) > tolerance) select(-1,t);
+    else select(i);
+  }
+  prev.onclick = () => select(index >= 0 ? index-1 : lowerBound(points,position)-1);
+  next.onclick = () => select(index >= 0 ? index+1 : lowerBound(points,position));
+  const redraw = () => { render(); select(index,position); };
+  zoom.onchange = redraw;
+  position = previous ? previous.at : 0;
+  render();
+  if (previous && initial < 0) select(-1,previous.at);
+  else select(initial >= 0 ? initial : tracks[0].hi);
+  return {select,redraw,state:() => ({at:position,zoom:zoom.value})};
+}
+const voltage = signal(loads,'{{Voltage|Напряжение}}','{{V|В}}',2,orange,p => p.raw[1]);
+const amps = signal(loads,'{{Current|Ток}}','{{A|А}}',1,teal,p => p.raw[2]);
+const power = signal(loads,'{{Power|Мощность}}','{{kW|кВт}}',1,blue,p => p.raw[3]);
+const sag = signal(loads,'{{Voltage sag|Просадка}}','{{V|В}}',2,violet,p => p.raw[4]);
+// Sag is defined only during load steps. Separate accelerations are normal.
+sag.onlyExplicitGaps = true;
+const loadChart = timeline('loadPlot',loads,[voltage,amps,power,sag],
+  sag.hi >= 0 ? sag.hi : power.hi, p => {
+    $('reference').hidden = sag.hi < 0;
+    text('reference', '{{Reference voltage|Опорное напряжение}}   ' + format(p && p.raw[6],2,'{{V|В}}'));
+  }, '{{No load samples recorded.|В поездке нет замеров нагрузки.}}');
+
+let auxChart, cellChart, resistanceChart;
+const loadMap = new Map(loads.map((point,i) => [point.index,i]));
+if (resistance.length) {
+  $('resistance').hidden = false;
+  text('stepMedian',format(trip.packResistanceMedian,1,'{{mΩ|мОм}}'));
+  text('stepMean',format(trip.packResistanceMean,1,'{{mΩ|мОм}}'));
+  text('stepCount',String(resistance.length));
+  const estimate = signal(resistance,'{{Estimate|Оценка}}','{{mΩ|мОм}}',1,violet,p => p.raw[1]);
+  estimate.dots = true;
+  resistanceChart = timeline('resistancePlot',resistance,[estimate],estimate.hi,p => {
+    const r = p ? p.raw : [];
+    text('stepDrop',format(r[3],2,'{{V|В}}'));
+    text('stepCurrent',format(r[2],1,'{{A|А}}'));
+    text('stepInterval',format(r[4],0,'{{ms|мс}}'));
+    text('stepSoc',format(r[6],1,'%'));
+    text('stepTemp',format(r[7],1,'°C'));
+    const linked = loadMap.get(r[5]);
+    $('stepLoad').hidden = !loadChart || !p || !loads[linked] || loads[linked].at !== p.at;
+    $('stepLoad').onclick = () => {
+      if ($('stepLoad').hidden) return;
+      loadChart.select(linked);
+      $('power').focus({preventScroll:true});
+      $('power').scrollIntoView({block:'start'});
+    };
+  }, '');
+}
+const extra = [
+  [isolation,'{{Insulation|Изоляция}}','{{MΩ|МОм}}',3,teal],
+  [soc,'SOC','%',1,blue],
+  [temperature,'{{Temperature|Температура}}','°C',1,orange],
+  [series(trip.speed,2),'{{Speed|Скорость}}','{{km/h|км/ч}}',1,violet],
+  ...Object.entries(trip.channels || {}).map(([title,data]) => [series(data,2),title,'',3,blue])
+].filter(([points]) => points.some(p => finite(p.raw[1])));
+if (extra.length) {
+  $('battery').hidden = false;
+  extra.forEach((s,i) => $('metric').add(new Option(s[1],String(i))));
+  const show = () => {
+    const [points, label, unit, decimals, color] = extra[Number($('metric').value)];
+    const s = signal(points,label,unit,decimals,color,p => p.raw[1]);
+    $('isolationValue').hidden = points !== isolation;
+    auxChart = timeline('auxPlot',points,[s],points === isolation ? s.lo : s.hi, p => {
+      if (points !== isolation) return;
+      const r = p && p.raw[1];
+      $('auxPlot').querySelector('strong').style.color = !finite(r) ? '' :
+        r <= .25 ? '#ba242c' : r < .5 ? '#886000' : '#087650';
+      text('isolationValue','{{Power|Мощность}}   ' + format(p && p.raw[2],1,'{{kW|кВт}}',true));
+    }, '');
+  };
+  $('metric').onchange = show;
+  show();
+}
+
+if (!cells.length) {
+  make($('cellPlot'),'p','empty','{{No 96-group cell readings recorded.|В этой поездке нет замеров 96 групп.}}');
+} else {
+  $('cellDetail').hidden = false;
+  const capacity = $('capacity'), module = $('module');
+  capacity.hidden = false;
+  capacity.value = trip.kwh === 40 || trip.kwh === 62 ? String(trip.kwh) : '';
+  const pack = signal(cells,'{{Entire pack|Вся батарея}}','{{mV|мВ}}',0,orange,p =>
+    Math.max(...p.raw[3]) - Math.min(...p.raw[3]));
+  let current = pack.hi, selected = 0, layouts = [], active, linked = -1;
+  function moduleFor(i) {
+    return layouts.find(m => i >= m[1]-1 && i < m[1]-1+m[2]);
+  }
+  function choose(i) {
+    selected = i;
+    if (active !== moduleFor(i)) updateCharts();
+    else updateGrid();
+  }
+  const tiles = Array.from({length:96},(_,i) => {
+    const tile = make($('grid'),'button');
+    make(tile,'span','',String(i+1));
+    const value = make(tile,'b');
+    tile.onclick = () => choose(i);
+    return {tile,value};
+  });
+  function updateGrid() {
+    const values = current < 0 ? null : cells[current].raw[3];
+    const min = values && Math.min(...values), max = values && Math.max(...values);
+    const mean = values && values.reduce((a,b) => a+b,0)/96;
+    const amplitude = values && Math.max(max-mean,mean-min,1);
+    const low = values && values.indexOf(min), high = values && values.indexOf(max);
+    const diff = values && values[selected]-mean;
+    text('groupReadout', '{{Group #|Группа №}}' + (selected+1) + '   ' +
+      (values ? values[selected] + ' {{mV|мВ}}   (' + format(diff,1,'{{mV|мВ}}',true) + ')' : '{{No sample|Нет замера}}'));
+    text('mean', '{{Pack average|Среднее по батарее}}   ' + format(mean,1,'{{mV|мВ}}'));
+    text('minimum', values ? '{{#|№}}' + (low+1) + '   ' + min + ' {{mV|мВ}}' : '{{Min|Мин}}');
+    text('maximum', values ? '{{#|№}}' + (high+1) + '   ' + max + ' {{mV|мВ}}' : '{{Max|Макс}}');
+    $('minimum').disabled = $('maximum').disabled = !values;
+    $('minimum').onclick = () => choose(low);
+    $('maximum').onclick = () => choose(high);
+    $('grid').setAttribute('aria-disabled',String(!values));
+    tiles.forEach(({tile,value},i) => {
+      const mv = values && values[i];
+      tile.disabled = !values;
+      value.textContent = values ? String(mv) : '—';
+      tile.classList.toggle('included', !!active && moduleFor(i) === active);
+      tile.setAttribute('aria-pressed',String(i === selected));
+      if (values) {
+        const d = (mv-mean)/amplitude;
+        const tint = d < 0 ? [143,199,255] : [255,172,114];
+        const rgb = [243,244,245].map((x,k) => Math.round(x + (tint[k]-x)*Math.abs(d)));
+        tile.style.backgroundColor = 'rgb(' + rgb.join(',') + ')';
+        tile.title = '{{Group #|Группа №}}' + (i+1) + ', ' + mv + ' {{mV|мВ}}, ' + format(mv-mean,1,'{{mV|мВ}}',true);
+      } else {
+        tile.style.backgroundColor = '';
+        tile.title = '{{Group #|Группа №}}' + (i+1) + ', {{no sample|нет замера}}';
+      }
+    });
+  }
+  function updateSample(p,i) {
+    current = p ? i : -1;
+    // Only the explicit original load index can identify this polling cycle.
+    linked = p && Number.isInteger(p.raw[1]) ? loadMap.get(p.raw[1]) : -1;
+    const candidate = loads[linked];
+    const valid = candidate && candidate.at <= p.at && p.at-candidate.at <= 1500 &&
+      finite(candidate.raw[1]) && finite(candidate.raw[2]);
+    const v = valid ? candidate.raw : [];
+    text('amps',format(v[2],1,'{{A|А}}',true));
+    text('kw',format(v[3],1,'{{kW|кВт}}',true));
+    text('sag',format(v[4],2,'{{V|В}}'));
+    text('linkHint',valid ? '{{Load|Нагрузка}}   ' + elapsed(candidate.at,true) :
+      p ? '{{No matching load sample|Нет связанного замера нагрузки}}' : '{{No sample|Нет замера}}');
+    $('jump').hidden = !valid;
+    updateGrid();
+  }
+  $('jump').onclick = () => {
+    if (!loadChart || !loads[linked]) return;
+    loadChart.select(linked);
+    $('power').focus({preventScroll:true});
+    $('power').scrollIntoView({block:'start'});
+  };
+  function updateCharts() {
+    active = moduleFor(selected);
+    const lines = [pack];
+    if (active) {
+      const [id,first,count] = active;
+      module.value = String(id);
+      lines.push(signal(cells,'{{Module MD|Модуль MD}}'+id,'{{mV|мВ}}',0,blue,p => {
+        let min = Infinity, max = -Infinity;
+        for (let i = first-1; i < first-1+count; i++) {
+          const value = p.raw[3][i];
+          min = Math.min(min,value);
+          max = Math.max(max,value);
+        }
+        return max-min;
+      }));
+    }
+    cellChart = timeline('cellPlot',cells,lines,current,updateSample,'',true,
+      cellChart && cellChart.state());
+  }
+  function chooseCapacity() {
+    layouts = array(trip.modules && trip.modules[capacity.value]).filter(m =>
+      Array.isArray(m) && m.length === 3 && m.every(Number.isInteger) &&
+      m[0] > 0 && m[1] > 0 && m[2] > 0 && m[1]+m[2] <= 97
+    ).sort((a,b) => a[0]-b[0]);
+    $('choose').hidden = layouts.length > 0;
+    module.hidden = !layouts.length;
+    module.replaceChildren();
+    for (const [id,first,count] of layouts) {
+      module.add(new Option('MD' + id + '   {{#|№}}' + first + '–' + (first+count-1),String(id)));
+    }
+    updateCharts();
+  }
+  module.onchange = () => {
+    const [,first,count] = layouts[module.selectedIndex];
+    const p = cells[current];
+    let lowest = first-1;
+    if (p) for (let i = first; i < first-1+count; i++) {
+      if (p.raw[3][i] < p.raw[3][lowest]) lowest = i;
+    }
+    choose(lowest);
+  };
+  capacity.onchange = chooseCapacity;
+  const frame = cells[current].raw[3];
+  selected = frame.indexOf(Math.min(...frame));
+  chooseCapacity();
+}
+
+let resizeId;
+function resize() {
+  cancelAnimationFrame(resizeId);
+  resizeId = requestAnimationFrame(() => {
+    for (const chart of [loadChart,cellChart,auxChart,resistanceChart]) if (chart) chart.redraw();
+  });
+}
+window.addEventListener('resize',resize);
+window.addEventListener('beforeprint', resize);
+window.addEventListener('afterprint', resize);
+})();
+</script>
+</body>
+</html>
