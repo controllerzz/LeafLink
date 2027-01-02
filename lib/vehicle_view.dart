@@ -5,6 +5,7 @@ import 'dart:ui' as ui show Gradient, PathMetric;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'adapter_link.dart' show BleDeviceDisplay;
 import 'battery_run.dart';
 import 'vehicle_statistics.dart';
 import 'charge_forecast_card.dart';
@@ -441,7 +442,9 @@ class _VehicleViewState extends State<VehicleView>
                 }
                 final stamp = r?.end.toLocal();
                 String two(int i) => i.toString().padLeft(2, '0');
-                final adapter = s.wifiChosen ? 'ELM327 Wi-Fi' : s.device?.name;
+                final adapter = s.wifiChosen
+                    ? 'ELM327 Wi-Fi'
+                    : s.device?.displayName;
                 final status = s.tripPaused
                     ? 'Поездка на паузе'
                     : s.recovering

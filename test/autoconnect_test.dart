@@ -16,18 +16,21 @@ void main() {
   late LocalLog log;
   late List<String> calls;
   late List<String> connectedIds;
+  late List<Object?> scanArguments;
   late List<String> names;
   late bool radioPresent;
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('leaf-auto-');
     log = LocalLog(temp);
     calls = [];
+    scanArguments = [];
     connectedIds = [];
     names = ['Other', 'Viecar'];
     radioPresent = true;
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call.method);
       if (call.method == 'scan') {
+        scanArguments.add(call.arguments);
         return [
           for (var i = 0; i < names.length; i++)
             {'name': names[i], 'id': 'device-$i', 'rssi': -44 - i},
@@ -169,6 +172,38 @@ void main() {
       restored.dispose();
     },
   );
+  test('an explicitly saved unnamed radio is restored by ID, including Wi-Fi backup', () async {
+    const unnamed = (id: 'manual-ble', name: '', rssi: -55);
+    await log.remember(local, 35000, device: unnamed);
+    final s = await open();
+    expect(s.savedDevice?.id, unnamed.id);
+    expect(s.savedDevice?.name, isEmpty);
+    await oneScan(s);
+    expect(connectedIds, [unnamed.id]);
+    expect(calls, isNot(contains('scan')));
+    await log.remember(local, 35000, wifi: true, backup: unnamed);
+    final restored = LeafSession(log: log);
+    addTearDown(restored.dispose);
+    await restored.restore();
+    expect(restored.wifiChosen, isTrue);
+    expect(restored.savedDevice?.id, unnamed.id);
+    expect(restored.savedDevice?.name, isEmpty);
+  });
+
+  test('automatic scans ignore unnamed and unrelated BLE devices', () async {
+    names = ['', '  ', 'Desk clock'];
+    final s = LeafSession(resolveWifi: (_) async => null)..setVisible(true);
+    addTearDown(() async {
+      await s.stop();
+      s.dispose();
+    });
+    await s.checkLink();
+    expect(s.device, isNull);
+    expect(s.nearbyAdapters, isEmpty);
+    expect(calls, ['scan']);
+    expect(scanArguments, [null]);
+  });
+
   test('never choose between multiple adapters, never connect to similar device names', () async {
     for (final choices in [
       ['Viecar', 'Viecar'],

@@ -34,8 +34,8 @@ cd check
 for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion; do
   plutil -extract "$key" raw "$runner/Info.plist"
 done
-test "$(plutil -extract CFBundleShortVersionString raw "$runner/Info.plist")" = 0.8.23
-test "$(plutil -extract CFBundleVersion raw "$runner/Info.plist")" = 43
+test "$(plutil -extract CFBundleShortVersionString raw "$runner/Info.plist")" = 0.8.24
+test "$(plutil -extract CFBundleVersion raw "$runner/Info.plist")" = 44
 if find . -name _CodeSignature -o -name embedded.mobileprovision | grep .; then exit 1; fi
 for bin in "$runner"/Runner "$runner"/Frameworks/*.framework/*(.); do
   if ! file "$bin" |grep -q Mach-O; then continue; fi
@@ -45,5 +45,5 @@ for bin in "$runner"/Runner "$runner"/Frameworks/*.framework/*(.); do
   xcrun vtool -show-build "$bin" | grep -E 'platform IOS$'
   if otool -l "$bin" | grep -q LC_CODE_SIGNATURE; then echo "Signed";exit 1;fi
 done
-cp "$stage/device.ipa" "$out/LeafLink-0.8.23-unsigned.ipa"
-ls -lh "$out/LeafLink-0.8.23-unsigned.ipa"
+cp "$stage/device.ipa" "$out/LeafLink-0.8.24-unsigned.ipa"
+ls -lh "$out/LeafLink-0.8.24-unsigned.ipa"

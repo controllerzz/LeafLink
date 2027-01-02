@@ -854,6 +854,34 @@ void main() {
       );
     }
 
+    test(
+      'manual scan keeps unnamed and unrelated devices, one row per ID',
+      () async {
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          expect(call.method, 'scan');
+          expect(call.arguments, {'includeUnnamed': true});
+          return [
+            {'name': 'Viecar', 'id': 'V', 'rssi': -90},
+            {'name': ' Clock ', 'id': 'C', 'rssi': -35},
+            {'name': '  ', 'id': 'A', 'rssi': -24},
+            {'name': '', 'id': 'B', 'rssi': -24},
+            {'name': null, 'id': 'D', 'rssi': -70},
+            {'id': 'E', 'rssi': -80},
+            {'name': '', 'id': 'C', 'rssi': -40},
+            {'name': 'Other', 'id': '', 'rssi': -20},
+          ];
+        });
+        expect(await discoverBle(manual: true), [
+          (id: 'A', name: '', rssi: -24),
+          (id: 'B', name: '', rssi: -24),
+          (id: 'C', name: 'Clock', rssi: -40),
+          (id: 'D', name: '', rssi: -70),
+          (id: 'E', name: '', rssi: -80),
+          (id: 'V', name: 'Viecar', rssi: -90),
+        ]);
+      },
+    );
+
     test('scan filters, deduplicates and sorts OBD names before stronger unrelated signals', () async {
       messenger.setMockMethodCallHandler(channel, (call) async {
         expect(call.method, 'scan');

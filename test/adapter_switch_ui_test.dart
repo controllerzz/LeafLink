@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leaf_link/battery_run.dart';
+import 'package:leaf_link/i18n.dart';
 import 'package:leaf_link/session.dart';
 import 'package:leaf_link/settings.dart';
 
@@ -26,7 +27,11 @@ class _SwitchSession extends LeafSession {
   }
 }
 
-Future<_SwitchSession> _show(WidgetTester t, {bool trip = false}) async {
+Future<_SwitchSession> _show(
+  WidgetTester t, {
+  bool trip = false,
+  List<Map<String, Object>>? replies,
+}) async {
   t.view.physicalSize = const Size(360, 750);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -45,9 +50,11 @@ Future<_SwitchSession> _show(WidgetTester t, {bool trip = false}) async {
   messenger.setMockMethodCallHandler(channel, (call) async {
     s.actions.add(call.method);
     if (call.method == 'scan') {
-      return [
-        {'id': 'bench', 'name': 'Viecar', 'rssi': -42},
-      ];
+      expect(call.arguments, {'includeUnnamed': true});
+      return replies ??
+          [
+            {'id': 'bench', 'name': 'Viecar', 'rssi': -42},
+          ];
     }
     return null;
   });
@@ -71,6 +78,42 @@ Future<void> _tap(WidgetTester t, String label) async {
 }
 
 void main() {
+  testWidgets('manual search shows every radio and selects an unnamed ID', (
+    t,
+  ) async {
+    const first = 'FA:CD:12:34:56:78';
+    const second = '93D4078A-00C9-4187-BFA4-B48056785678';
+    final s = await _show(
+      t,
+      replies: [
+        {'id': first, 'name': '', 'rssi': -47},
+        {'id': second, 'name': ' ', 'rssi': -70},
+        {'id': 'clock', 'name': 'Desk clock', 'rssi': -60},
+        {'id': 'car', 'name': '', 'rssi': -63},
+      ],
+    );
+    s.disconnectGate.complete();
+    await _tap(t, 'Сменить адаптер');
+    await t.pumpAndSettle();
+    expect(find.text('Без имени'), findsNWidgets(2));
+    expect(find.text('Desk clock'), findsOneWidget);
+    expect(find.text('Другие устройства'), findsNothing);
+    expect(find.text('OBD-адаптеры не найдены'), findsNothing);
+    expect(find.text('obdii'), findsOneWidget);
+    expect(find.text('#12345678, -47 дБм'), findsOneWidget);
+    expect(find.text('#56785678, -70 дБм'), findsOneWidget);
+    final locale = LeafLanguage.current.value;
+    addTearDown(() => LeafLanguage.current.value = locale);
+    LeafLanguage.current.value = LeafLanguage.locales.first;
+    await t.pumpAndSettle();
+    expect(find.text('Unnamed device'), findsNWidgets(2));
+    await _tap(t, '#56785678, -70 dBm');
+    await _tap(t, 'Connect');
+    expect(s.actions.last, 'connect $second');
+    expect(s.device?.name, isEmpty);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('Switch from an OBDII with no CAN to a nearby Viecar', (t) async {
     final s = await _show(t);
     expect(find.text('Нет связи по CAN'), findsOneWidget);

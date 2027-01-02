@@ -119,7 +119,10 @@ class LeafBle(private val activity: Activity, messenger: BinaryMessenger) {
         val radio = adapter ?: return fail("unsupported")
         if (!radio.isEnabled) return fail("off")
         when (call.method) {
-            "scan" -> scan(radio.bluetoothLeScanner ?: return fail("off"))
+            "scan" -> scan(
+                radio.bluetoothLeScanner ?: return fail("off"),
+                includeUnnamed = call.argument<Boolean>("includeUnnamed") == true
+            )
             "connect" -> {
                 val id = (call.arguments as? String ?: call.argument<String>("id"))
                     ?.trim()?.uppercase()
@@ -153,7 +156,7 @@ class LeafBle(private val activity: Activity, messenger: BinaryMessenger) {
         }
     }
 
-    private fun scan(le: BluetoothLeScanner) {
+    private fun scan(le: BluetoothLeScanner, includeUnnamed: Boolean) {
         val listener = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 main.post {
@@ -161,9 +164,10 @@ class LeafBle(private val activity: Activity, messenger: BinaryMessenger) {
                     guarded {
                         val name = result.scanRecord?.deviceName?.trim()?.takeIf { it.isNotEmpty() }
                             ?: result.device.name?.trim()?.takeIf { it.isNotEmpty() }
-                            ?: return@guarded
+                        if (name == null && !includeUnnamed) return@guarded
                         val id = result.device.address
-                        found[id] = mapOf("id" to id, "name" to name, "rssi" to result.rssi)
+                        val label = name ?: found[id]?.get("name") ?: ""
+                        found[id] = mapOf("id" to id, "name" to label, "rssi" to result.rssi)
                     }
                 }
             }

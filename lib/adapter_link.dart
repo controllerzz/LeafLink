@@ -24,6 +24,16 @@ Future<String?> wifiAddress(String host) async {
 }
 
 typedef BleDevice = ({String id, String name, int rssi});
+
+extension BleDeviceDisplay on BleDevice {
+  String get shortId {
+    final compact = id.replaceAll(':', '').replaceAll('-', '');
+    return compact.length > 8 ? compact.substring(compact.length - 8) : compact;
+  }
+
+  String get displayName => name.isEmpty ? 'BLE #$shortId' : name;
+}
+
 // This BLE UART drops whole notifications on back-to-back ISO-TP frames.
 // Match the advertised model only, never infer it from "ELM327 v1.5".
 bool needsBlePacing(String name) =>
@@ -42,18 +52,31 @@ ElmException _error(PlatformException e) => ElmException(switch (e.code) {
   _ => ElmError.disconnected,
 });
 
-Future<List<BleDevice>> discoverBle() async {
+Future<List<BleDevice>> discoverBle({bool manual = false}) async {
   try {
-    final items = await _ble.invokeListMethod<Object?>('scan');
+    final items = await _ble.invokeListMethod<Object?>(
+      'scan',
+      manual ? const {'includeUnnamed': true} : null,
+    );
     final found = <String, BleDevice>{};
     for (final item in items ?? const []) {
-      if (item case {'name': String name, 'id': String id, 'rssi': int rssi}) {
-        if (name.trim().isNotEmpty && id.isNotEmpty) {
-          found[id] = (name: name.trim(), id: id, rssi: rssi);
-        }
+      if (item case {'id': String id, 'rssi': int rssi} when id.isNotEmpty) {
+        final rawName = item['name'];
+        final name = rawName is String ? rawName.trim() : '';
+        if (!manual && name.isEmpty) continue;
+        // Keep the advertised name if another packet only reports signal.
+        found[id] = (
+          id: id,
+          name: name.isEmpty ? found[id]?.name ?? '' : name,
+          rssi: rssi,
+        );
       }
     }
     return found.values.toList()..sort((a, b) {
+      if (manual) {
+        final signal = b.rssi.compareTo(a.rssi);
+        return signal != 0 ? signal : a.id.compareTo(b.id);
+      }
       final left = isObdName(a.name), right = isObdName(b.name);
       return left == right ? b.rssi.compareTo(a.rssi) : (left ? -1 : 1);
     });

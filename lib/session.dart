@@ -844,7 +844,7 @@ class LeafSession extends ChangeNotifier {
             ? IsolationSource.vcm
             : IsolationSource.lbc;
         if (prefs case {'radioId': String id, 'radioName': String name}) {
-          if (id.isNotEmpty && name.isNotEmpty) {
+          if (id.isNotEmpty) {
             device = (id: id, name: name, rssi: 0);
             _wifiChosen = false;
           }
@@ -853,7 +853,7 @@ class LeafSession extends ChangeNotifier {
           true,
           {'id': String id, 'name': String name},
         )) {
-          if (id.isNotEmpty && name.isNotEmpty) {
+          if (id.isNotEmpty) {
             _backupBle = (id: id, name: name, rssi: 0);
           }
         }
@@ -994,7 +994,7 @@ class LeafSession extends ChangeNotifier {
       },
     );
     _checkHeader =
-        'LeafLink 0.8.23\nELM327 ${via == null ? "Wi-Fi" : "BLE"}${automatic ? " (авто)" : ""}\n${DateTime.now().toIso8601String().split(".").first.replaceFirst("T", " ")}';
+        'LeafLink 0.8.24\nELM327 ${via == null ? "Wi-Fi" : "BLE"}${automatic ? " (авто)" : ""}\n${DateTime.now().toIso8601String().split(".").first.replaceFirst("T", " ")}';
     _client = client;
     if (via == null && !automatic && !selecting) {
       _backupBle = savedDevice;

@@ -1,7 +1,7 @@
 name: leaf_link
 description: "Nissan LEAF ZE1 battery monitoring and diagnostics over Bluetooth LE or Wi-Fi for Android and iOS."
 publish_to: none
-version: 0.8.23+43
+version: 0.8.24+44
 environment:
   sdk: ^3.13.0
 dependencies:

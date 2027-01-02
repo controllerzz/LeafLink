@@ -6,9 +6,9 @@ Join our **[Telegram group @leaf_ze1](https://t.me/leaf_ze1)** for questions and
 
 **Battery monitoring, trip recording and ECU diagnostics for the Nissan LEAF ZE1.** Connect an ELM327 adapter over Bluetooth LE or Wi-Fi. Inspect all 96 voltage groups, check battery history and compare voltage spread across the pack and within each module.
 
-[Download the Android APK](https://github.com/controllerzz/LeafLink/releases/download/v0.8.23/LeafLink-0.8.23-arm64-test.apk) · [Illustrated guide (PDF)](LeafLink-Guide.pdf) · [54 screenshots](SCREENSHOTS.md) · [Diagnostics](DIAGNOSTICS.md) · [User guide](USER-GUIDE.md)
+[Download the Android APK](https://github.com/controllerzz/LeafLink/releases/download/v0.8.24/LeafLink-0.8.24-arm64-test.apk) · [Illustrated guide (PDF)](LeafLink-Guide.pdf) · [54 screenshots](SCREENSHOTS.md) · [Diagnostics](DIAGNOSTICS.md) · [User guide](USER-GUIDE.md)
 
-**Version 0.8.23** supports the 40 and 62 kWh battery layouts. [Check device compatibility](#android-test-build) before installing the test build.
+**New in 0.8.24** · [Manual Bluetooth search](USER-GUIDE.md#choose-an-adapter) now lists unnamed devices with a short ID and signal strength. [Check device compatibility](#android-test-build) before installing the test build.
 
 ## Energy and battery health
 
@@ -44,7 +44,7 @@ In landscape, compare the selected group on the map with its voltage, module and
 
 ## Android test build
 
-The [v0.8.23 release](https://github.com/controllerzz/LeafLink/releases/tag/v0.8.23) includes an Android test build for 64-bit ARM devices with Android 7.0 or later. Under **Assets**, choose `LeafLink-0.8.23-arm64-test.apk`. Open the downloaded file on your device to install it.
+The [v0.8.24 release](https://github.com/controllerzz/LeafLink/releases/tag/v0.8.24) includes an Android test build for 64-bit ARM devices with Android 7.0 or later. Under **Assets**, choose `LeafLink-0.8.24-arm64-test.apk`. Open the downloaded file on your device to install it.
 
 If an existing installation uses a different signing key, Android may reject the update. Export important trips before removing any installed copy. Uninstalling can erase local history.
 
@@ -62,7 +62,7 @@ Park the car, plug in the adapter and close other apps using it. For **Bluetooth
 
 ## Coverage and privacy
 
-- **Nissan LEAF ZE1 only.** Available readings depend on the adapter, car and battery controller. Some cars provide less history than the examples.
+- **Nissan LEAF ZE1 only.** LeafLink supports 40 and 62 kWh battery layouts. Available readings depend on the adapter, car and battery controller. Some cars provide less history than the examples.
 - **English and Russian.** The app opens in English. You can change the language in Settings.
 - **Local history.** Double-tap the vehicle identifier to blur it on screen. Check reports before sharing because they may include dates and mileage.
 

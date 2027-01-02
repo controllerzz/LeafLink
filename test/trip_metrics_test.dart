@@ -112,7 +112,7 @@ void main() {
         ..add(at(0.75), pack(360, 1))
         ..finish(byUser: true, at: at(1));
       final report = jsonDecode(run.diagnostics());
-      expect(report['version'], '0.8.23');
+      expect(report['version'], '0.8.24');
       final restored = BatteryRun.fromJson(report['session']);
       expect(restored.voltageTrace, run.voltageTrace);
       expect(restored.powerTrace, run.powerTrace);

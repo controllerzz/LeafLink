@@ -166,13 +166,11 @@ class _AdapterSheetState extends State<AdapterSheet> {
       nearby = [];
     });
     try {
-      final devices = await discoverBle();
+      final devices = await discoverBle(manual: true);
       if (!mounted) return;
       nearby = devices;
       if (devices.isEmpty) {
         hint = 'Устройства не найдены.';
-      } else if (!devices.any((d) => isObdName(d.name))) {
-        hint = 'OBD-адаптеры не найдены';
       }
     } on ElmException catch (e) {
       hint = switch (e.code) {
@@ -251,14 +249,17 @@ class _AdapterSheetState extends State<AdapterSheet> {
 
   Widget _choice(BleDevice? device, {bool detected = false}) {
     final checked = device?.id == selected?.id;
-    final id = device?.id ?? '';
-    final suffix = id.length > 4 ? id.substring(id.length - 4) : id;
     return ListTile(
+      key: ValueKey(device?.id),
       dense: true,
       contentPadding: EdgeInsets.zero,
       selected: checked,
       title: Text(
-        tr(device?.name ?? 'Автовыбор Bluetooth'),
+        device == null
+            ? tr('Автовыбор Bluetooth')
+            : device.name.isEmpty
+            ? tr('Без имени')
+            : device.name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -267,8 +268,8 @@ class _AdapterSheetState extends State<AdapterSheet> {
           ? null
           : Text(
               detected
-                  ? tr('#$suffix, ${device.rssi} дБм')
-                  : "${tr('Сохранённый')}  #$suffix",
+                  ? tr('#${device.shortId}, ${device.rssi} дБм')
+                  : "${tr('Сохранённый')}  #${device.shortId}",
               style: smallText,
             ),
       trailing: Icon(
@@ -282,17 +283,22 @@ class _AdapterSheetState extends State<AdapterSheet> {
   List<Widget> _devices() {
     final saved = widget.session.savedDevice;
     final found = nearby ?? widget.session.nearbyAdapters;
-    final pinned = <String, BleDevice>{
-      for (final d in [?saved, ?selected]) d.id: d,
-    };
     final detected = {for (final d in found) d.id: d};
-    final others = found.where(
-      (d) => !pinned.containsKey(d.id) && !isObdName(d.name),
-    );
+    final pinned = <String, BleDevice>{
+      for (final d in [?saved, ?selected])
+        if (d.id == saved?.id || !detected.containsKey(d.id)) d.id: d,
+    };
+    BleDevice latest(BleDevice known) {
+      final scan = detected[known.id];
+      if (scan == null) return known;
+      if (scan.name.isNotEmpty) return scan;
+      return (id: known.id, name: known.name, rssi: scan.rssi);
+    }
+
     return [
       _choice(null),
       for (final d in pinned.values)
-        _choice(detected[d.id] ?? d, detected: detected.containsKey(d.id)),
+        _choice(latest(d), detected: detected.containsKey(d.id)),
       TextButton.icon(
         onPressed: searching ? null : _search,
         icon: searching
@@ -305,14 +311,7 @@ class _AdapterSheetState extends State<AdapterSheet> {
       ),
       if (hint != null) Text(tr(hint!), style: smallText),
       for (final d in found)
-        if (isObdName(d.name) && !pinned.containsKey(d.id))
-          _choice(d, detected: true),
-      if (others.isNotEmpty)
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(tr('Другие устройства')),
-          children: [for (final d in others) _choice(d, detected: true)],
-        ),
+        if (!pinned.containsKey(d.id)) _choice(d, detected: true),
     ];
   }
 
@@ -489,7 +488,7 @@ class _AdapterSheetState extends State<AdapterSheet> {
                             ? 'Поиск адаптера'
                             : s.wifiChosen
                             ? '${s.host}:${s.port}'
-                            : s.device?.name ?? 'Bluetooth LE',
+                            : s.device?.displayName ?? 'Bluetooth LE',
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

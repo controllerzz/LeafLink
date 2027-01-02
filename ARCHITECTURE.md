@@ -1,6 +1,6 @@
 # LeafLink architecture
 
-**0.8.23+43** · [Project overview](README.md) · [User guide](USER-GUIDE.md) · [LBC field map](LBC-5SF1B.md) · [ZE1 pack layout](ZE1-LAYOUT.md)
+**0.8.24+44** · [Project overview](README.md) · [User guide](USER-GUIDE.md) · [LBC field map](LBC-5SF1B.md) · [ZE1 pack layout](ZE1-LAYOUT.md)
 
 LeafLink is a local Flutter application for Nissan Leaf ZE1 diagnostics. One [`LeafSession`](lib/session.dart) owns the adapter, the current vehicle identity, the polling schedule and the active recording. The same Dart code runs on iOS and Android. Native code handles the radios, display, sharing and platform effects. Data stays on the device until the user chooses to share it.
 
@@ -39,7 +39,7 @@ On landscape tablets at least 900 logical pixels wide with a shortest side of at
 
 ## Adapter discovery and transport
 
-The [connection sheet](lib/settings.dart) calls `LeafSession.chooseAdapter`. While the sheet is open, automatic searches wait unless a trip needs recovery. Switching adapters closes the previous channel before discovering another. An explicit selection or reconnect sets `onlySelected` for that attempt. Nearby BLE results remain available in memory for up to 30 seconds.
+The [connection sheet](lib/settings.dart) calls `LeafSession.chooseAdapter`. While the sheet is open, automatic searches wait unless a trip needs recovery. Switching adapters closes the previous channel before discovering another. An explicit selection or reconnect sets `onlySelected` for that attempt. The settings sheet keeps manual scan results while open. When reopened, it can show recognized OBD devices from an automatic scan for up to 30 seconds.
 
 [`adapter_search.dart`](lib/adapter_search.dart) runs one search at a time on startup, foreground entry, link loss or a connect action.
 
@@ -57,7 +57,7 @@ Trips are restricted to the original endpoint. Only the active transport contrib
 | Channel | Contract |
 | --- | --- |
 | `leaflink/wifi` | `localAddress` finds a Wi-Fi interface on the adapter's IPv4 subnet. iOS uses `NWPathMonitor` and `getifaddrs`. Android examines available Wi-Fi networks, including those without internet access. TCP binds to the matching `sourceAddress`. Automatic discovery waits for the network. The app neither requests an SSID nor switches networks. |
-| `leaflink/ble` | The platform discovers peripherals, opens GATT, subscribes to notifications and writes UART commands. Any named peripheral can be selected manually. Communication requires supported characteristics. Viecar uses service `FFF0`, notify `FFF1` and write `FFF2`. `BlePort` forwards bytes, since a notification can end halfway through a line. |
+| `leaflink/ble` | The platform discovers peripherals, opens GATT, subscribes to notifications and writes UART commands. Manual scans set `includeUnnamed` and show unique peripherals by ID, even when no name is available. The list uses a short ID for display and the full ID for selection and storage. Automatic scans keep the original name matching rules. Communication requires supported characteristics. Viecar uses service `FFF0`, notify `FFF1` and write `FFF2`. `BlePort` forwards bytes, since a notification can end halfway through a line. |
 | `leaflink/display` | `keepAwake` holds the screen on during a foreground trip via `UIApplication.shared.isIdleTimerDisabled` on iOS and `FLAG_KEEP_SCREEN_ON` on Android. Backgrounding suspends polling and retry timers. |
 | `leaflink/share` | Presents the native share sheet for a report chosen by the user. |
 

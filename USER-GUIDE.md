@@ -2,7 +2,7 @@
 
 [Project home](README.md) · [Illustrated guide (PDF)](LeafLink-Guide.pdf) · [Screenshots](SCREENSHOTS.md) · [ECU diagnostics](DIAGNOSTICS.md)
 
-Use LeafLink with a Nissan LEAF **ZE1** and an ELM327 adapter that supports Bluetooth Low Energy (BLE) or Wi-Fi. LeafLink keeps trips and readings on your device. This guide uses the English controls in version **0.8.23**.
+Use LeafLink with a Nissan LEAF **ZE1** and an ELM327 adapter that supports Bluetooth Low Energy (BLE) or Wi-Fi. LeafLink keeps trips and readings on your device. This guide uses the English controls in version **0.8.24**.
 
 The app supports **40 and 62 kWh** battery layouts. The examples use simulated readings. The available history depends on your car and its battery controller.
 
@@ -32,9 +32,11 @@ The vehicle control module (**VCM**) supplies the vehicle ID. LeafLink groups re
 
 | Connection | What to do in Settings |
 | --- | --- |
-| Bluetooth LE | Tap **Find via Bluetooth**, select the adapter and tap **Save**. Check **Other devices** for unfamiliar names. Use the last four ID characters and signal strength to distinguish similar names. Classic Bluetooth is unsupported. |
+| Bluetooth LE | Tap **Find via Bluetooth**. Select your adapter from the list and tap **Save**. The list includes devices shown as **Unnamed device**. Check the short ID and signal strength to tell them apart. |
 | Wi-Fi | For `WIFI_OBDII`, try IP address `192.168.0.10` and port `35000`. Use the adapter's own settings if they differ. Your device controls which Wi-Fi network it joins. |
 | Manual attempt | Select a Bluetooth device or enter the Wi-Fi address and port, then tap **Connect**. This attempt uses the selected adapter only. |
+
+A manual scan lasts four seconds. It shows every BLE device the phone or tablet reports, including devices unrelated to your car. New results appear in order of signal strength. For example, −45 dBm is stronger than −80 dBm. Only select your own adapter. Bluetooth Classic devices need BLE support to appear here.
 
 **Saved** marks a remembered device absent from the latest scan. **Reconnect** retries the same adapter. **Change adapter** closes the current connection and starts a Bluetooth search. You can switch to Wi-Fi after the search. Finish a trip before switching adapters.
 
@@ -272,7 +274,7 @@ Park and end any trip recording. Open **ECUs → Scan**. An ECU is one of the el
 
 | What you see | What to try |
 | --- | --- |
-| Adapter missing | Close other OBD apps. Check Bluetooth access, move closer and look under **Other devices**. For Wi-Fi, check the selected network and local network access. |
+| Adapter missing | Close other OBD apps. Check Bluetooth access, move closer and tap **Find via Bluetooth** again. Look for an **Unnamed device** entry. For Wi-Fi, check the selected network and local network access. |
 | Adapter voltage appears with **No CAN connection** | The adapter has power. Check that the car is awake and the adapter is fully seated. Look for a fresh vehicle reading. |
 | The connection drops | Keep LeafLink open. Wait for automatic reconnection or tap **Connect now**. An active trip pauses until the car is recognized again. |
 | Slow readings | Choose fewer extra parameters. Some adapters take longer to read all 96 groups. |

@@ -117,7 +117,7 @@ void main() {
       );
       final text = run.diagnostics();
       final report = jsonDecode(text);
-      expect(report['version'], '0.8.23');
+      expect(report['version'], '0.8.24');
       expect(report.containsKey('profile'), isFalse);
       expect(report['session'].containsKey('vin'), isFalse);
       expect(report['session']['pages'], {'2104': _temperaturePage});

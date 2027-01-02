@@ -108,7 +108,7 @@ void main() {
         expect(run.isolationMohm, Ze1.isolationMegaohms(raw));
         expect(run.isolationVpp, Ze1.isolationVolts(raw));
         final report = jsonDecode(run.diagnostics());
-        expect(report['version'], '0.8.23');
+        expect(report['version'], '0.8.24');
         expect(report['session']['isolationSource'], source.name);
         expect(report['session']['pages'], pages);
         expect(

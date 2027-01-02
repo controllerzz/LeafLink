@@ -953,7 +953,7 @@ class BatteryRun with _TripTelemetry {
           e.key: e.value,
     };
     return const JsonEncoder.withIndent('  ')
-        .convert({'version': '0.8.23', 'session': session});
+        .convert({'version': '0.8.24', 'session': session});
   }
 }
 

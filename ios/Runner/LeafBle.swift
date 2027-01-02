@@ -42,6 +42,7 @@ final class LeafBle: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   // exactly once, including cancellation during the iOS permission prompt.
   private var pending: FlutterResult?
   private var target: UUID?
+  private var includeUnnamed = false
   private var waitingForPower = false
   private var buffered: Data?
   private var timer: DispatchWorkItem?
@@ -69,6 +70,8 @@ final class LeafBle: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
       }
       close()
       target = selected
+      includeUnnamed = call.method == "scan" &&
+        (call.arguments as? [String: Any])?["includeUnnamed"] as? Bool == true
       pending = reply
       waitingForPower = true
       deadline(20)
@@ -137,6 +140,7 @@ final class LeafBle: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     buffered = nil
     waitingForPower = false
     target = nil
+    includeUnnamed = false
     let reply = pending
     pending = nil
     reply?(value)
@@ -201,12 +205,13 @@ final class LeafBle: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
   func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                       advertisementData: [String: Any], rssi RSSI: NSNumber) {
-    guard central === self.central, central.isScanning,
-          let name = [advertisementData[CBAdvertisementDataLocalNameKey] as? String, peripheral.name]
-            .compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) })
-            .first(where: { !$0.isEmpty }) else { return }
+    guard central === self.central, central.isScanning else { return }
+    let name = [advertisementData[CBAdvertisementDataLocalNameKey] as? String, peripheral.name]
+      .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .first { !$0.isEmpty }
+    guard includeUnnamed || name != nil else { return }
     nearby[peripheral.identifier] = peripheral
-    names[peripheral.identifier] = name
+    if let name = name { names[peripheral.identifier] = name }
     strengths[peripheral.identifier] = RSSI.intValue == 127 ? -127 : RSSI.intValue
   }
 

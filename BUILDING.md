@@ -6,7 +6,7 @@ The Android and iOS apps share a Flutter project. Run the commands below from th
 
 ## Development environment
 
-| Component | Version used for 0.8.23 |
+| Component | Version used for 0.8.24 |
 | --- | --- |
 | Flutter | 3.47.4 stable |
 | Dart | 3.13.3, bundled with Flutter |
@@ -33,14 +33,14 @@ Build an ARM64 APK for local testing.
 flutter build apk --release --no-pub --target-platform android-arm64
 ```
 
-The result is `build/app/outputs/flutter-apk/app-release.apk`. Version 0.8.23 has package ID `app.finleaf.leaf_link`, version code 43 and a minimum Android API level of 24. A 32-bit Android installation needs its own build.
+The result is `build/app/outputs/flutter-apk/app-release.apk`. Version 0.8.24 has package ID `app.finleaf.leaf_link`, version code 44 and a minimum Android API level of 24. A 32-bit Android installation needs its own build.
 
 The [Gradle configuration](android/app/build.gradle.kts) signs release builds with the local Android debug key. A rebuild on another computer can have a different signature. Keep the signing key consistent for updates and configure a dedicated release key before store distribution. Keep signing material outside Git.
 
-To check the downloaded test APK on macOS, run this from the directory containing the file and compare the result with the [release notes](RELEASES/v0.8.23.md).
+To check the downloaded test APK on macOS, run this from the directory containing the file and compare the result with the [release notes](RELEASES/v0.8.24.md).
 
 ```sh
-shasum -a 256 LeafLink-0.8.23-arm64-test.apk
+shasum -a 256 LeafLink-0.8.24-arm64-test.apk
 ```
 
 ## iOS
@@ -66,7 +66,7 @@ Replace `DEVICE_ID` with the identifier shown by Flutter. Use a phone or tablet 
 flutter build ios --release --no-codesign --no-pub
 ```
 
-For a packaged unsigned build, run `zsh tool/unsigned_ipa.sh` instead. The script runs analysis and tests, checks build metadata and creates `build/LeafLink-0.8.23-unsigned.ipa`. To install it, sign the app and embedded frameworks and supply a matching provisioning profile. The script checks the exact version and build number, so update it with [pubspec.yaml](pubspec.yaml) when cutting a new release.
+For a packaged unsigned build, run `zsh tool/unsigned_ipa.sh` instead. The script runs analysis and tests, checks build metadata and creates `build/LeafLink-0.8.24-unsigned.ipa`. To install it, sign the app and embedded frameworks and supply a matching provisioning profile. The script checks the exact version and build number, so update it with [pubspec.yaml](pubspec.yaml) when cutting a new release.
 
 ## Bundled data
 
